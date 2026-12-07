@@ -7,6 +7,7 @@ import io.quarkusdroneshop.domain.valueobjects.Qdca10proResult;
 import io.quarkusdroneshop.domain.valueobjects.OrderUp;
 import io.quarkusdroneshop.domain.valueobjects.RewardEvent;
 import io.quarkusdroneshop.web.domain.commands.PlaceOrderCommand;
+import io.quarkusdroneshop.web.domain.RewardRules;
 import io.quarkusdroneshop.web.domain.commands.WebOrderCommand;
 import io.quarkusdroneshop.domain.OrderLineItem;
 import org.eclipse.microprofile.reactive.messaging.Channel;
@@ -25,6 +26,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import static io.quarkusdroneshop.web.infrastructure.JsonUtil.toJson;
 
@@ -37,6 +40,10 @@ public class OrderService {
     @Inject
     @Channel("orders-up")
     Emitter<String> ordersOutEmitter;
+
+    /** Kafka への送信 ACK を待つ上限 (秒)。超えたら注文失敗として扱い、画面に通知する。 */
+    @ConfigProperty(name = "droneshop.order.send-timeout-seconds", defaultValue = "10")
+    long sendTimeoutSeconds;
 
     public CompletableFuture<OrderResult> placeOrder(final PlaceOrderCommand placeOrderCommand) {
 
@@ -79,15 +86,18 @@ public class OrderService {
         // WebOrderCommandをKafkaに送信（元の全体情報）
         WebOrderCommand webOrderCommand = new WebOrderCommand(placeOrderCommand);       
 
-        long timestamp = System.currentTimeMillis();
-        Message<String> msg = KafkaRecord.of(null, toJson(webOrderCommand));
-        ordersOutEmitter.send(msg);  // timestamp付きで送信
+        // Kafka への送信結果 (ACK/NACK) を待ち、失敗・タイムアウトを呼び出し元に伝える
+        CompletableFuture<Void> sent = new CompletableFuture<>();
+        Message<String> msg = Message.of(toJson(webOrderCommand),
+            () -> { sent.complete(null); return CompletableFuture.completedFuture(null); },
+            failure -> { sent.completeExceptionally(failure); return CompletableFuture.completedFuture(null); });
+        ordersOutEmitter.send(msg);
 
         // RewardEvent（合計数量が5以上なら発行）
         RewardEvent rewardEvent = null;
-        if (totalQuantity >= 5) {
+        if (totalQuantity >= RewardRules.MIN_ITEMS) {
             BigDecimal rewardPoints = totalPrice
-                .multiply(BigDecimal.valueOf(0.15)); // 15%還元
+                .multiply(RewardRules.RATE); // 15%還元
             rewardEvent = new RewardEvent(customerName, orderId, rewardPoints);
 
             if (orderUp != null) {
@@ -95,11 +105,15 @@ public class OrderService {
             }
         }
 
+        final OrderUp finalOrderUp = orderUp;
+        final RewardEvent finalReward = rewardEvent;
         // 結果を返す（pro 判定）
         if (customerName.startsWith("pro")) {
-            return CompletableFuture.completedFuture(new Qdca10proResult(orderUp, rewardEvent, false));
+            return sent.orTimeout(sendTimeoutSeconds, TimeUnit.SECONDS)
+                .thenApply(v -> (OrderResult) new Qdca10proResult(finalOrderUp, finalReward, false));
         } else {
-            return CompletableFuture.completedFuture(new Qdca10Result(orderUp, rewardEvent, false));
+            return sent.orTimeout(sendTimeoutSeconds, TimeUnit.SECONDS)
+                .thenApply(v -> (OrderResult) new Qdca10Result(finalOrderUp, finalReward, false));
         }
     }
 }

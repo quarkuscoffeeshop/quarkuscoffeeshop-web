@@ -101,4 +101,69 @@ class RestResourceTest {
             .then()
             .statusCode(500);
     }
+
+    @Test
+    void testOrderInReturns400WithJapaneseMessageOnInvalidOrder() {
+        when(orderService.placeOrder(any(PlaceOrderCommand.class)))
+            .thenReturn(CompletableFuture.failedFuture(new IllegalArgumentException("No order items found")));
+
+        given()
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(ORDER_PAYLOAD)
+            .post("/order")
+            .then()
+            .statusCode(400)
+            .body("code", equalTo("INVALID_ORDER"))
+            .body("message", not(emptyOrNullString()));
+    }
+
+    @Test
+    void testOrderInReturns504OnSendTimeout() {
+        when(orderService.placeOrder(any(PlaceOrderCommand.class)))
+            .thenReturn(CompletableFuture.failedFuture(new java.util.concurrent.TimeoutException("send timed out")));
+
+        given()
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(ORDER_PAYLOAD)
+            .post("/order")
+            .then()
+            .statusCode(504)
+            .body("code", equalTo("ORDER_TIMEOUT"));
+    }
+
+    @Test
+    void testOrderInErrorBodyDoesNotLeakExceptionMessage() {
+        when(orderService.placeOrder(any(PlaceOrderCommand.class)))
+            .thenReturn(CompletableFuture.failedFuture(new RuntimeException("secret internal detail")));
+
+        given()
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(ORDER_PAYLOAD)
+            .post("/order")
+            .then()
+            .statusCode(500)
+            .body("code", equalTo("ORDER_FAILED"))
+            .body(not(containsString("secret internal detail")));
+    }
+
+    @Test
+    void testRewardsPageReturnsHtml() {
+        given()
+            .get("/rewards")
+            .then()
+            .statusCode(200)
+            .contentType(containsString("text/html"))
+            .body(containsString("リワードポイント"));
+    }
+
+    @Test
+    void testRewardsSummaryForUnknownCustomerIsEmpty() {
+        given()
+            .queryParam("name", "nobody@example.com")
+            .get("/rewards/summary")
+            .then()
+            .statusCode(200)
+            .body("orderCount", equalTo(0))
+            .body("minItems", equalTo(5));
+    }
 }

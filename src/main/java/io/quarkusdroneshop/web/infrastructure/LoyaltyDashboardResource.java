@@ -45,7 +45,7 @@ public class LoyaltyDashboardResource {
                         .build());
 
         Multi<OutboundSseEvent> heartbeat = Multi.createFrom().ticks().every(HEARTBEAT_INTERVAL)
-                .onItem().transform(tick -> sse.newEventBuilder().comment("ping").build());
+                .onItem().transform(tick -> sse.newEventBuilder().name("ping").data(String.class, "ping").build());
 
         // The data and heartbeat streams emit from different threads (the reactive-messaging
         // channel vs. the interval timer), but the underlying Vert.x HTTP response is only
@@ -54,7 +54,7 @@ public class LoyaltyDashboardResource {
         Multi.createBy().merging().streams(data, heartbeat)
                 .subscribe().with(
                         evt -> runOnContext(vertxContext, () -> sink.send(evt)),
-                        err -> runOnContext(vertxContext, sink::close),
+                        err -> { logger.warn("SSE stream terminated by upstream error", err); runOnContext(vertxContext, sink::close); },
                         () -> runOnContext(vertxContext, sink::close));
     }
 

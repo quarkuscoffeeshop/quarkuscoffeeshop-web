@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="format-detection" content="telephone=no">
+    <title>{title}</title>
+    <meta name="description" content="Quarkus Drone Shop - 入門機からプロ用まで揃うドローン専門店 (Quarkus + Kafka のイベント駆動デモ)">
+    <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png">
+    <link rel="manifest" href="/favicon/manifest.json">
+    <link rel="shortcut icon" href="/favicon/favicon.ico">
+    <meta name="theme-color" content="#0b1220">
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/ekko-lightbox.css">
+    <link href="/css/toastr.css" rel="stylesheet">
+    <link href="/css/droneshop.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-fixed-top ds-nav">
+    <div class="container">
+        <div class="navbar-header">
+            <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#ds-nav-collapse" aria-expanded="false">
+                <span class="sr-only">メニュー</span>
+                <span class="icon-bar"></span><span class="icon-bar"></span><span class="icon-bar"></span>
+            </button>
+            <a class="navbar-brand" href="/"><img src="/images/logo.svg" alt="" width="28" height="28"> Quarkus Drone Shop</a>
+        </div>
+        <div class="collapse navbar-collapse" id="ds-nav-collapse">
+            <ul class="nav navbar-nav navbar-right">
+                <li><a href="/#about">ショップについて</a></li>
+                <li><a href="/#product">ドローンを選ぶ</a></li>
+                <li><a href="/#statusboard">注文状況</a></li>
+                <li><a href="/#gallery">活用シーン</a></li>
+                {#if rewardsEnabled}<li><a href="/rewards">リワード</a></li>{/if}
+                {#if showHistory}<li id="history_link"><a href="#" data-toggle="modal" data-target="#historyModal">購入履歴</a></li>{/if}
+{#if rewardsEnabled}
+                <li id="rewardPointsItem" class="reward-chip-item" style="display:none;">
+                    <a class="reward-chip" href="/rewards" title="リワードポイントを見る">
+                        <span class="reward-bell-wrap"><svg class="ds-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.5-2.5h-5A2.5 2.5 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1z" fill="currentColor"/></svg><span class="reward-dot"></span></span>
+                        <span id="rewardPoints" class="reward-pts-num">0</span>
+                        <span class="reward-pts-label">pt</span>
+                    </a>
+                </li>
+{/if}
+            </ul>
+        </div>
+    </div>
+</nav>
+{#insert content}{/insert}
+<footer class="ds-footer">
+    <div class="container text-center">
+        <img src="/images/logo.svg" alt="" width="40" height="40">
+        <p class="ds-footer-links">
+            <a href="https://github.com/quarkusdroneshop" target="_blank" rel="noopener noreferrer">GitHub (quarkusdroneshop)</a>
+        </p>
+        <p class="ds-muted">&copy; 2026 Quarkus Drone Shop &mdash; Quarkus / Kafka / OpenShift で動くデモアプリケーションです。実在の販売店ではありません。</p>
+    </div>
+    <div id="back-to-top" role="button" aria-label="ページの先頭へ">&uarr;</div>
+</footer>
+<appvalues id="appvalues"
+           data-store-id="{storeId}"
+           data-stream-url="{streamUrl}"
+           data-reward-url="{rewardUrl}"
+           data-loyaltystream-url="{loyaltyStreamUrl}"
+           data-rewards-enabled="{rewardsEnabled}"
+/>
+<script src="/js/jquery.min.js"></script>
+<script src="/js/bootstrap.min.js"></script>
+<script src="/js/jquery.cookie.js"></script>
+<script src="/js/toastr.js"></script>
+<script src="/js/ekko-lightbox.js"></script>
+<script src="/js/custom.js"></script>
+<script src="/js/common.js"></script>
+{#insert scripts}{/insert}
+</body>
+</html>
