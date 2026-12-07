@@ -1,0 +1,68 @@
+{#include base title='リワード | Quarkus Drone Shop' showHistory=false}
+{#content}
+<header class="ds-hero ds-hero-small">
+    <div class="container">
+        <p class="ds-eyebrow">REWARDS</p>
+        <h1>リワードポイント</h1>
+        <p class="ds-lead">ご注文でポイントが貯まります。獲得したポイントと履歴を確認できます。</p>
+    </div>
+</header>
+
+<section class="ds-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-5">
+                <div class="ds-panel">
+                    <h3>メールアドレス</h3>
+                    <form id="rw_form" novalidate>
+                        <div class="form-group">
+                            <label for="rw_email" class="sr-only">メールアドレス</label>
+                            <input type="email" class="form-control" id="rw_email" placeholder="ご注文時に入力したメールアドレス" autocomplete="email" required>
+                            <p class="help-block text-danger" id="rw_email_err" style="display:none;">正しいメールアドレスを入力してください。</p>
+                        </div>
+                        <button type="submit" class="btn btn-ds">ポイントを表示</button>
+                        <button type="button" class="btn btn-ds-ghost" id="rw_forget" style="display:none;">この端末の登録を解除</button>
+                    </form>
+                </div>
+                <div class="ds-panel ds-points" id="rw_total_panel" style="display:none;">
+                    <img src="/images/reward-badge.svg" alt="" width="64" height="64">
+                    <div>
+                        <div class="ds-muted small">累計獲得ポイント</div>
+                        <div class="ds-points-num"><span id="rw_total">0</span> <small>pt</small></div>
+                        <div class="ds-muted small"><span id="rw_orders">0</span> 件の注文で獲得</div>
+                    </div>
+                </div>
+                <div class="ds-panel" id="rw_profile" style="display:none;">
+                    <h3>ご利用状況</h3>
+                    <p class="small ds-muted" id="rw_profile_body"></p>
+                </div>
+                <div class="ds-panel">
+                    <h3>ポイントのルール</h3>
+                    <ul class="ds-rules">
+                        <li>1 回のご注文が <strong>{minItems} 点以上</strong>のとき、注文合計金額の <strong>{ratePercent}%</strong> がポイントとして付与されます。</li>
+                        <li>付与は注文の処理後に反映されます。反映まで少し時間がかかることがあります。</li>
+                    </ul>
+                    <p class="ds-note">※ ポイントの交換・有効期限は現在準備中です。この画面の合計は、システムが受信した付与履歴の集計です。</p>
+                </div>
+            </div>
+            <div class="col-md-7">
+                <div class="ds-panel">
+                    <h3>獲得履歴 <span id="conn_badge" class="ds-badge ds-badge-wait pull-right" role="status">接続中…</span></h3>
+                    <div id="rw_state" class="ds-muted">メールアドレスを入力すると、獲得履歴が表示されます。</div>
+                    <div id="rw_error" class="alert alert-danger" style="display:none;">
+                        獲得履歴を取得できませんでした。<button type="button" class="btn btn-ds-ghost btn-sm" id="rw_retry">再読み込み</button>
+                    </div>
+                    <div class="table-responsive" id="rw_table_wrap" style="display:none;">
+                        <table class="table ds-table">
+                            <thead><tr><th>注文番号</th><th>受信日時</th><th class="text-right">獲得ポイント</th></tr></thead>
+                            <tbody id="rw_body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{/content}
+{#scripts}<script src="/js/rewards.js"></script>{/scripts}
+{/include}

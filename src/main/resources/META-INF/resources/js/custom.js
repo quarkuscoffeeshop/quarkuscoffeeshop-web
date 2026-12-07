@@ -1,112 +1,30 @@
-$(document).ready(function(){
-	
-
-
-
-// Smooth Scroll to Anchors
-
-
-
-
-$('a[href^="#"]:not(.carousel-control)').on('click',function (e) {
-    e.preventDefault();
-
-    var target = this.hash,
-    $target = $(target);
-
-    $('html, body').stop().animate({
-        'scrollTop': $target.offset().top
-    }, 900, 'swing', function () {
-        window.location.hash = target;
+// ナビゲーション補助: ページ内アンカーのスムーススクロール / 先頭へ戻る / 現在位置のハイライト / ライトボックス
+$(function () {
+    $('a[href^="#"]').not('[data-toggle]').on('click', function (e) {
+        var target = this.hash;
+        if (!target || !$(target).length) { return; }
+        e.preventDefault();
+        $('html, body').stop().animate({ scrollTop: $(target).offset().top - 50 }, 600, 'swing', function () {
+            window.location.hash = target;
+        });
     });
-});
 
-
-
-
-// Nav Shrink
-
-
-
-
-$(window).scroll(function() {
-  if ($(document).scrollTop() > 80) {
-    $('nav').addClass('shrink');
-  } else {
-    $('nav').removeClass('shrink');
-  }
-});
-
-
-
-
-// Back to Top
-
-
-
-
-var $backToTop = $("#back-to-top");
-$backToTop.hide();
-
-
-$(window).on('scroll', function() {
-  if ($(this).scrollTop() > 250) {
-    $backToTop.fadeIn();
-  } else {
-    $backToTop.fadeOut();
-  }
-});
-
-$backToTop.on('click', function(e) {
-  $("html, body").animate({scrollTop: 0}, 900);
-});
-
-
-
-
-// Match Height
-
-
-
-
-$(function() {
-  $('.js-matchheight').matchHeight();
-});
-
-
-
-
-// Active Class
-
-
-
-
-    $(window).scroll(function () {
-
+    var $backToTop = $('#back-to-top');
+    $(window).on('scroll', function () {
+        $backToTop.toggle($(this).scrollTop() > 250);
         var y = $(this).scrollTop();
-
-        $('nav a').each(function (event) {
-            var element = $($(this).attr('href'));
-            if (element !== undefined && element.offset() !== undefined){
-                if (y >= element.offset().top - 75) {
-                    $('nav a').not(this).removeClass('active');
-                    $(this).addClass('active');
-                }
+        $('.ds-nav a[href^="/#"]').each(function () {
+            var el = $(this.hash);
+            if (el.length && y >= el.offset().top - 90) {
+                $('.ds-nav a').removeClass('active');
+                $(this).addClass('active');
             }
         });
-
     });
+    $backToTop.on('click', function () { $('html, body').animate({ scrollTop: 0 }, 600); });
 
-
-
-
+    $(document).on('click', '[data-toggle="lightbox"]', function (event) {
+        event.preventDefault();
+        $(this).ekkoLightbox();
+    });
 });
-
-
-
-
-
-
-
-
-

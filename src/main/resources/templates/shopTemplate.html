@@ -1,0 +1,573 @@
+{#include base title='Quarkus Drone Shop | ドローン専門店' showHistory=true}
+{#content}
+<header class="ds-hero" id="banner">
+    <video autoplay muted loop playsinline class="ds-hero-video"><source src="/videos/hero.mp4" type="video/mp4"></video>
+    <div class="container ds-hero-content">
+        <p class="ds-eyebrow">DRONE SHOP &middot; ESTABLISHED 2026</p>
+        <h1>空を、もっと身近に。</h1>
+        <p class="ds-lead">
+            <span class="ds-sub">Find the right drone &mdash; from your first flight to professional missions.</span></p>
+        <p>
+            <a href="#product" class="btn btn-ds btn-lg">ドローンを選ぶ</a>
+            {#if rewardsEnabled}<a href="/rewards" class="btn btn-ds-ghost btn-lg">リワードポイント</a>{/if}
+        </p>
+    </div>
+</header>
+
+<section class="ds-features">
+    <div class="container">
+        <div class="row">
+            <div class="col-sm-{#if rewardsEnabled}4{#else}6{/if}"><h4>入門からプロまで 24 機種</h4><p>学習セット付きの入門機から、貨物輸送機まで。</p></div>
+            <div class="col-sm-{#if rewardsEnabled}4{#else}6{/if}"><h4>注文状況をリアルタイム表示</h4><p>受付・準備中・完了を、画面上でそのまま確認できます。</p></div>
+            {#if rewardsEnabled}<div class="col-sm-4"><h4>リワードポイント</h4><p>まとめ買いでポイントが貯まります。獲得履歴も確認できます。</p></div>{/if}
+        </div>
+    </div>
+</section>
+
+<span class="anchor" id="about"></span>
+<section class="ds-section">
+    <div class="container">
+        <div class="row ds-about">
+            <div class="col-md-6"><img class="img-responsive ds-about-img" src="/images/about.jpg" alt="夕焼けの空を飛ぶカメラ付きドローン"></div>
+            <div class="col-md-6">
+                <h2>Quarkus Drone Shop について</h2>
+                <p>Quarkus Drone Shop は、空撮・点検・配送・学習など、さまざまな用途のドローンを取りそろえたドローン専門店です。初めての 1 台から、業務で使うプロ向けの機体まで、用途に合わせてお選びいただけます。</p>
+                <p>ご注文は 1 回に複数機種をまとめて行え、受付後の状況は「注文状況」でリアルタイムに確認できます。{#if rewardsEnabled}メールアドレスを登録すると、リワードポイントが貯まります。{/if}</p>
+                <p class="ds-note">このサイトは、Quarkus と Apache Kafka、OpenShift 上で動作するイベント駆動アプリケーションのデモです。商品・価格・店舗はすべて架空のものです。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<span class="anchor" id="product"></span>
+<section class="ds-section ds-section-alt">
+    <div class="container">
+        <h2 class="text-center">ドローンを選ぶ</h2>
+        <p class="text-center ds-muted">用途に合わせて 2 つのシリーズからお選びください。価格は税抜き (USD) です。</p>
+
+        <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="orderModalTitle">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="閉じる">&times;</button>
+                        <h4 class="modal-title" id="orderModalTitle">ご注文内容</h4>
+                        <ul class="list-unstyled ds-current-order" id="current_order"></ul>
+                        <div class="alert alert-success" role="alert" id="item_added_alert"></div>
+                    </div>
+                    <div class="modal-body">
+                        {#if rewardsEnabled}<div id="rewards_display" class="small ds-muted">リワード会員: <span id="rewards_display_id">未登録 (<a href="#" data-toggle="modal" data-target="#rewardsModal" data-dismiss="modal">メールを登録</a>)</span></div>{/if}
+                        <div id="customer360_display" class="small ds-muted" style="display:none;">
+                            <div>お客様情報: 累計 <strong id="c360_totalOrders"></strong> 件のご注文</div>
+                            <div>前回の注文: <span id="c360_lastOrderId"></span> (<span id="c360_lastLocation"></span>)</div>
+                        </div>
+                        <div class="alert alert-danger" role="alert" id="order_error" style="display:none;"></div>
+                        <form class="form-inline ds-add-form" action="" id="item_form">
+                            <input type="hidden" id="item_type" name="item_type"/>
+                            <input type="hidden" id="item_price" name="item_price"/>
+                            <input type="hidden" id="item" name="item"/>
+                            <label for="item" class="ds-item-label" id="item_label"></label>
+                            <label for="name">お名前</label>
+                            <input type="text" class="form-control" placeholder="お名前を入力" id="name" name="name" required maxlength="60">
+                            <button type="submit" class="btn btn-ds btn-sm">カートに追加</button>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <form class="ds-order-form" action="" id="order_form">
+                            <button type="button" class="btn btn-ds-ghost btn-sm" data-dismiss="modal">メニューに戻る</button>
+                            <button type="submit" class="btn btn-ds btn-sm" id="order_submit">注文する</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <ul class="nav nav-tabs nav-justified ds-tabs" role="tablist">
+            <li class="active"><a data-target="#series-a10" data-toggle="tab" role="tab">QD-A10 シリーズ<small>入門・ホビー向け</small></a></li>
+            <li><a data-target="#series-pro" data-toggle="tab" role="tab">QD-A10 Pro シリーズ<small>プロ・業務向け</small></a></li>
+        </ul>
+        <div class="tab-content">
+            <div class="tab-pane active" id="series-a10"><div class="row ds-grid">
+                <div class="col-xs-6 col-sm-4 col-md-3">
+                    <div class="ds-card">
+                        <img class="ds-card-img" src="/images/drone1.svg" alt="QDC-A101 のイラスト" loading="lazy">
+                        <div class="ds-card-body">
+                            <span class="ds-tag">入門モデル</span>
+                            <h4>QDC-A101</h4>
+                            <p>初めての方向けのベーシックモデル。まずはここから。</p>
+                        </div>
+                        <div class="ds-card-foot">
+                            <span class="ds-price">$135.50</span>
+                            <button type="button" class="btn btn-ds btn-sm" data-toggle="modal" data-target="#myModal" data-whatever="QDC_A101" data-item_type="qdca10" data-item_price="135.50" data-display_name="QDC-A101">カートに追加</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6 col-sm-4 col-md-3">
+                    <div class="ds-card">
+                        <img class="ds-card-img" src="/images/drone2.svg" alt="QDC-A102 のイラスト" loading="lazy">
+                        <div class="ds-card-body">
+                            <span class="ds-tag">入門 + 学習セット</span>
+                            <h4>QDC-A102</h4>
+                            <p>基本操作を学べる学習セット付き。スクールや自習に。</p>
+                        </div>
+                        <div class="ds-card-foot">
+                            <span class="ds-price">$155.50</span>
+                            <button type="button" class="btn btn-ds btn-sm" data-toggle="modal" data-target="#myModal" data-whatever="QDC_A102" data-item_type="qdca10" data-item_price="155.50" data-display_name="QDC-A102">カートに追加</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6 col-sm-4 col-md-3">
+                    <div class="ds-card">
+                        <img class="ds-card-img" src="/images/drone3.svg" alt="QDC-A103 のイラスト" loading="lazy">
+                        <div class="ds-card-body">
+                            <span class="ds-tag">カメラ + GPS</span>
+                            <h4>QDC-A103</h4>
+                            <p>カメラとGPSを搭載。位置情報つきの撮影ができます。</p>
+                        </div>
+                        <div class="ds-card-foot">
+                            <span class="ds-price">$144.00</span>
+                            <button type="button" class="btn btn-ds btn-sm" data-toggle="modal" data-target="#myModal" data-whatever="QDC_A103" data-item_type="qdca10" data-item_price="144.00" data-display_name="QDC-A103">カートに追加</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6 col-sm-4 col-md-3">
+                    <div class="ds-card">
+                        <img class="ds-card-img" src="/images/drone4.svg" alt="QDC-A104-AC のイラスト" loading="lazy">
+                        <div class="ds-card-body">
+                            <span class="ds-tag">高画質カメラ</span>
+                            <h4>QDC-A104-AC</h4>
+                            <p>高画質カメラと大容量バッテリーで、長時間の空撮に。</p>
+                        </div>
+                        <div class="ds-card-foot">
+                            <span class="ds-price">$256.25</span>
+                            <button type="button" class="btn btn-ds btn-sm" data-toggle="modal" data-target="#myModal" data-whatever="QDC_A104_AC" data-item_type="qdca10" data-item_price="256.25" data-display_name="QDC-A104-AC">カートに追加</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6 col-sm-4 col-md-3">
+                    <div class="ds-card">
+                        <img class="ds-card-img" src="/images/drone5.svg" alt="QDC-A104-AT のイラスト" loading="lazy">
+                        <div class="ds-card-body">
+                            <span class="ds-tag">高画質 + 自動追尾</span>
+                            <h4>QDC-A104-AT</h4>
+                            <p>高画質カメラと被写体の自動追尾機能を搭載。</p>
+                        </div>
+                        <div class="ds-card-foot">
+                            <span class="ds-price">$305.75</span>
+                            <button type="button" class="btn btn-ds btn-sm" data-toggle="modal" data-target="#myModal" data-whatever="QDC_A104_AT" data-item_type="qdca10" data-item_price="305.75" data-display_name="QDC-A104-AT">カートに追加</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6 col-sm-4 col-md-3">
+                    <div class="ds-card ds-card-soon">
+                        <img class="ds-card-img" src="/images/drone1.svg" alt="QDC-A106 のイラスト" loading="lazy">
+                        <div class="ds-card-body">
+                            <span class="ds-tag">折りたたみ機</span>
+                            <h4>QDC-A106</h4>
+                            <p>コンパクトに折りたためる、持ち運び重視のモデル。</p>
+                        </div>
+                        <div class="ds-card-foot">
+                            <span class="ds-price">$130.00</span>
+                            <button type="button" class="btn btn-ds-ghost btn-sm" disabled title="近日発売予定です">近日発売</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6 col-sm-4 col-md-3">
+                    <div class="ds-card ds-card-soon">
+                        <img class="ds-card-img" src="/images/drone2.svg" alt="QDC-A107 のイラスト" loading="lazy">
+                        <div class="ds-card-body">
+                            <span class="ds-tag">屋内練習機</span>
+                            <h4>QDC-A107</h4>
+                            <p>プロペラガード付きで、室内の練習でも安心。</p>
+                        </div>
+                        <div class="ds-card-foot">
+                            <span class="ds-price">$168.75</span>
+                            <button type="button" class="btn btn-ds-ghost btn-sm" disabled title="近日発売予定です">近日発売</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6 col-sm-4 col-md-3">
+                    <div class="ds-card ds-card-soon">
+                        <img class="ds-card-img" src="/images/drone3.svg" alt="QDC-A108 のイラスト" loading="lazy">
+                        <div class="ds-card-body">
+                            <span class="ds-tag">FPV ゴーグルセット</span>
+                            <h4>QDC-A108</h4>
+                            <p>ゴーグル越しの臨場感ある映像で飛行を楽しめます。</p>
+                        </div>
+                        <div class="ds-card-foot">
+                            <span class="ds-price">$189.00</span>
+                            <button type="button" class="btn btn-ds-ghost btn-sm" disabled title="近日発売予定です">近日発売</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6 col-sm-4 col-md-3">
+                    <div class="ds-card ds-card-soon">
+                        <img class="ds-card-img" src="/images/drone4.svg" alt="QDC-A109 のイラスト" loading="lazy">
+                        <div class="ds-card-body">
+                            <span class="ds-tag">4K カメラ機</span>
+                            <h4>QDC-A109</h4>
+                            <p>4K 動画を撮影できる、ホビー向けの高画質モデル。</p>
+                        </div>
+                        <div class="ds-card-foot">
+                            <span class="ds-price">$214.50</span>
+                            <button type="button" class="btn btn-ds-ghost btn-sm" disabled title="近日発売予定です">近日発売</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6 col-sm-4 col-md-3">
+                    <div class="ds-card ds-card-soon">
+                        <img class="ds-card-img" src="/images/drone5.svg" alt="QDC-A110 のイラスト" loading="lazy">
+                        <div class="ds-card-body">
+                            <span class="ds-tag">全天候モデル</span>
+                            <h4>QDC-A110</h4>
+                            <p>防滴仕様で、小雨の中でも飛行できます。</p>
+                        </div>
+                        <div class="ds-card-foot">
+                            <span class="ds-price">$228.00</span>
+                            <button type="button" class="btn btn-ds-ghost btn-sm" disabled title="近日発売予定です">近日発売</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6 col-sm-4 col-md-3">
+                    <div class="ds-card ds-card-soon">
+                        <img class="ds-card-img" src="/images/drone6.svg" alt="QDC-A111 のイラスト" loading="lazy">
+                        <div class="ds-card-body">
+                            <span class="ds-tag">長時間飛行機</span>
+                            <h4>QDC-A111</h4>
+                            <p>大容量バッテリーで、連続飛行時間をさらに延長。</p>
+                        </div>
+                        <div class="ds-card-foot">
+                            <span class="ds-price">$268.50</span>
+                            <button type="button" class="btn btn-ds-ghost btn-sm" disabled title="近日発売予定です">近日発売</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6 col-sm-4 col-md-3">
+                    <div class="ds-card ds-card-soon">
+                        <img class="ds-card-img" src="/images/drone7.svg" alt="QDC-A112 のイラスト" loading="lazy">
+                        <div class="ds-card-body">
+                            <span class="ds-tag">ジェスチャー操作機</span>
+                            <h4>QDC-A112</h4>
+                            <p>手のしぐさだけで離着陸や撮影ができます。</p>
+                        </div>
+                        <div class="ds-card-foot">
+                            <span class="ds-price">$289.00</span>
+                            <button type="button" class="btn btn-ds-ghost btn-sm" disabled title="近日発売予定です">近日発売</button>
+                        </div>
+                    </div>
+                </div>
+            </div></div>
+            <div class="tab-pane" id="series-pro"><div class="row ds-grid">
+                <div class="col-xs-6 col-sm-4 col-md-3">
+                    <div class="ds-card">
+                        <img class="ds-card-img" src="/images/drone6.svg" alt="QDC-A105-Pro01 のイラスト" loading="lazy">
+                        <div class="ds-card-body">
+                            <span class="ds-tag">プロ標準機</span>
+                            <h4>QDC-A105-Pro01</h4>
+                            <p>業務利用に応える、プロフェッショナル向けの標準機。</p>
+                        </div>
+                        <div class="ds-card-foot">
+                            <span class="ds-price">$553.00</span>
+                            <button type="button" class="btn btn-ds btn-sm" data-toggle="modal" data-target="#myModal" data-whatever="QDC_A105_Pro01" data-item_type="qdca10pro" data-item_price="553.00" data-display_name="QDC-A105-Pro01">カートに追加</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6 col-sm-4 col-md-3">
+                    <div class="ds-card">
+                        <img class="ds-card-img" src="/images/drone7.svg" alt="QDC-A105-Pro02 のイラスト" loading="lazy">
+                        <div class="ds-card-body">
+                            <span class="ds-tag">アーム付き汎用機</span>
+                            <h4>QDC-A105-Pro02</h4>
+                            <p>ロボットアームを備えた、プロ向けの汎用機。</p>
+                        </div>
+                        <div class="ds-card-foot">
+                            <span class="ds-price">$633.25</span>
+                            <button type="button" class="btn btn-ds btn-sm" data-toggle="modal" data-target="#myModal" data-whatever="QDC_A105_Pro02" data-item_type="qdca10pro" data-item_price="633.25" data-display_name="QDC-A105-Pro02">カートに追加</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6 col-sm-4 col-md-3">
+                    <div class="ds-card">
+                        <img class="ds-card-img" src="/images/drone8.svg" alt="QDC-A105-Pro03 のイラスト" loading="lazy">
+                        <div class="ds-card-body">
+                            <span class="ds-tag">サーマルカメラ</span>
+                            <h4>QDC-A105-Pro03</h4>
+                            <p>赤外線サーマルカメラ搭載。点検・捜索に。</p>
+                        </div>
+                        <div class="ds-card-foot">
+                            <span class="ds-price">$735.50</span>
+                            <button type="button" class="btn btn-ds btn-sm" data-toggle="modal" data-target="#myModal" data-whatever="QDC_A105_Pro03" data-item_type="qdca10pro" data-item_price="735.50" data-display_name="QDC-A105-Pro03">カートに追加</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6 col-sm-4 col-md-3">
+                    <div class="ds-card">
+                        <img class="ds-card-img" src="/images/drone9.svg" alt="QDC-A105-Pro04 のイラスト" loading="lazy">
+                        <div class="ds-card-body">
+                            <span class="ds-tag">貨物輸送機</span>
+                            <h4>QDC-A105-Pro04</h4>
+                            <p>離島などへ貨物を運べる大型の輸送ドローン。</p>
+                        </div>
+                        <div class="ds-card-foot">
+                            <span class="ds-price">$955.50</span>
+                            <button type="button" class="btn btn-ds btn-sm" data-toggle="modal" data-target="#myModal" data-whatever="QDC_A105_Pro04" data-item_type="qdca10pro" data-item_price="955.50" data-display_name="QDC-A105-Pro04">カートに追加</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6 col-sm-4 col-md-3">
+                    <div class="ds-card ds-card-soon">
+                        <img class="ds-card-img" src="/images/drone6.svg" alt="QDC-A105-Pro05 のイラスト" loading="lazy">
+                        <div class="ds-card-body">
+                            <span class="ds-tag">長距離通信機</span>
+                            <h4>QDC-A105-Pro05</h4>
+                            <p>遠く離れた場所でも安定した映像と操作を維持。</p>
+                        </div>
+                        <div class="ds-card-foot">
+                            <span class="ds-price">$1020.00</span>
+                            <button type="button" class="btn btn-ds-ghost btn-sm" disabled title="近日発売予定です">近日発売</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6 col-sm-4 col-md-3">
+                    <div class="ds-card ds-card-soon">
+                        <img class="ds-card-img" src="/images/drone7.svg" alt="QDC-A105-Pro06 のイラスト" loading="lazy">
+                        <div class="ds-card-body">
+                            <span class="ds-tag">測量・RTK 機</span>
+                            <h4>QDC-A105-Pro06</h4>
+                            <p>高精度の位置情報で、測量やマッピングに対応。</p>
+                        </div>
+                        <div class="ds-card-foot">
+                            <span class="ds-price">$1180.00</span>
+                            <button type="button" class="btn btn-ds-ghost btn-sm" disabled title="近日発売予定です">近日発売</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6 col-sm-4 col-md-3">
+                    <div class="ds-card ds-card-soon">
+                        <img class="ds-card-img" src="/images/drone8.svg" alt="QDC-A105-Pro07 のイラスト" loading="lazy">
+                        <div class="ds-card-body">
+                            <span class="ds-tag">散布機</span>
+                            <h4>QDC-A105-Pro07</h4>
+                            <p>農地への薬剤・肥料の散布に使える農業向けモデル。</p>
+                        </div>
+                        <div class="ds-card-foot">
+                            <span class="ds-price">$1290.00</span>
+                            <button type="button" class="btn btn-ds-ghost btn-sm" disabled title="近日発売予定です">近日発売</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6 col-sm-4 col-md-3">
+                    <div class="ds-card ds-card-soon">
+                        <img class="ds-card-img" src="/images/drone9.svg" alt="QDC-A105-Pro08 のイラスト" loading="lazy">
+                        <div class="ds-card-body">
+                            <span class="ds-tag">防塵防水点検機</span>
+                            <h4>QDC-A105-Pro08</h4>
+                            <p>防塵防水仕様で、屋外設備の点検に。</p>
+                        </div>
+                        <div class="ds-card-foot">
+                            <span class="ds-price">$1380.00</span>
+                            <button type="button" class="btn btn-ds-ghost btn-sm" disabled title="近日発売予定です">近日発売</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6 col-sm-4 col-md-3">
+                    <div class="ds-card ds-card-soon">
+                        <img class="ds-card-img" src="/images/drone1.svg" alt="QDC-A105-Pro09 のイラスト" loading="lazy">
+                        <div class="ds-card-body">
+                            <span class="ds-tag">LiDAR 搭載機</span>
+                            <h4>QDC-A105-Pro09</h4>
+                            <p>レーザーで地形や構造物を 3D 計測します。</p>
+                        </div>
+                        <div class="ds-card-foot">
+                            <span class="ds-price">$1490.00</span>
+                            <button type="button" class="btn btn-ds-ghost btn-sm" disabled title="近日発売予定です">近日発売</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6 col-sm-4 col-md-3">
+                    <div class="ds-card ds-card-soon">
+                        <img class="ds-card-img" src="/images/drone2.svg" alt="QDC-A105-Pro10 のイラスト" loading="lazy">
+                        <div class="ds-card-body">
+                            <span class="ds-tag">シネマカメラ機</span>
+                            <h4>QDC-A105-Pro10</h4>
+                            <p>大型カメラを搭載できる、映像制作向けの機体。</p>
+                        </div>
+                        <div class="ds-card-foot">
+                            <span class="ds-price">$1620.00</span>
+                            <button type="button" class="btn btn-ds-ghost btn-sm" disabled title="近日発売予定です">近日発売</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6 col-sm-4 col-md-3">
+                    <div class="ds-card ds-card-soon">
+                        <img class="ds-card-img" src="/images/drone3.svg" alt="QDC-A105-Pro11 のイラスト" loading="lazy">
+                        <div class="ds-card-body">
+                            <span class="ds-tag">夜間追尾機</span>
+                            <h4>QDC-A105-Pro11</h4>
+                            <p>赤外線と自動追尾で、夜間の捜索や警備に。</p>
+                        </div>
+                        <div class="ds-card-foot">
+                            <span class="ds-price">$1740.00</span>
+                            <button type="button" class="btn btn-ds-ghost btn-sm" disabled title="近日発売予定です">近日発売</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6 col-sm-4 col-md-3">
+                    <div class="ds-card ds-card-soon">
+                        <img class="ds-card-img" src="/images/drone4.svg" alt="QDC-A105-Pro12 のイラスト" loading="lazy">
+                        <div class="ds-card-body">
+                            <span class="ds-tag">重量物輸送機</span>
+                            <h4>QDC-A105-Pro12</h4>
+                            <p>より重い荷物を運べる大型の輸送ドローン。</p>
+                        </div>
+                        <div class="ds-card-foot">
+                            <span class="ds-price">$1860.00</span>
+                            <button type="button" class="btn btn-ds-ghost btn-sm" disabled title="近日発売予定です">近日発売</button>
+                        </div>
+                    </div>
+                </div>
+            </div></div>
+        </div>
+    </div>
+</section>
+
+<span class="anchor" id="statusboard"></span>
+<section class="ds-section">
+    <div class="container">
+        <h2 class="text-center">注文状況</h2>
+        <p class="text-center ds-muted">ご注文の状況がリアルタイムで表示されます。 <span id="conn_badge" class="ds-badge ds-badge-wait" role="status">接続中…</span></p>
+        <div id="order_banner" class="alert" role="alert" style="display:none;"></div>
+        <div class="table-responsive">
+            <table class="table ds-table">
+                <thead><tr><th style="width:30%">お客様</th><th style="width:30%">機種</th><th style="width:20%">状況</th><th style="width:20%">担当</th></tr></thead>
+                <tbody id="status_body"></tbody>
+            </table>
+        </div>
+        <p id="board_empty" class="text-center ds-muted">現在表示できるご注文はありません。ご注文後、ここに状況が表示されます。</p>
+    </div>
+</section>
+
+<span class="anchor" id="gallery"></span>
+<section class="ds-section ds-section-alt">
+    <div class="container">
+        <h2 class="text-center">活用シーン</h2>
+        <p class="text-center ds-muted">ドローンが空を飛ぶ様子をご覧ください。</p>
+        <div class="row ds-gallery">
+            <div class="col-xs-6 col-md-3">
+                <a href="/images/gallery1.png" data-toggle="lightbox" data-gallery="droneshop-gallery" data-title="夕景の空撮">
+                    <figure class="ds-fig"><img src="/images/gallery1.png" alt="夕景の空撮: 夕焼けの空を飛行" loading="lazy"><figcaption><strong>夕景の空撮</strong><br>夕焼けの空を飛行</figcaption></figure>
+                </a>
+            </div>
+            <div class="col-xs-6 col-md-3">
+                <a href="/images/gallery2.jpg" data-toggle="lightbox" data-gallery="droneshop-gallery" data-title="農地での飛行">
+                    <figure class="ds-fig"><img src="/images/gallery2.jpg" alt="農地での飛行: 農地の上空を飛ぶドローン" loading="lazy"><figcaption><strong>農地での飛行</strong><br>農地の上空を飛ぶドローン</figcaption></figure>
+                </a>
+            </div>
+            <div class="col-xs-6 col-md-3">
+                <a href="/images/gallery3.jpg" data-toggle="lightbox" data-gallery="droneshop-gallery" data-title="街並みの空撮">
+                    <figure class="ds-fig"><img src="/images/gallery3.jpg" alt="街並みの空撮: 街の上空でホバリング" loading="lazy"><figcaption><strong>街並みの空撮</strong><br>街の上空でホバリング</figcaption></figure>
+                </a>
+            </div>
+            <div class="col-xs-6 col-md-3">
+                <a href="/images/gallery4.jpg" data-toggle="lightbox" data-gallery="droneshop-gallery" data-title="夕焼けの農地上空">
+                    <figure class="ds-fig"><img src="/images/gallery4.jpg" alt="夕焼けの農地上空: 日没の空に浮かぶ機体" loading="lazy"><figcaption><strong>夕焼けの農地上空</strong><br>日没の空に浮かぶ機体</figcaption></figure>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<span class="anchor" id="team"></span>
+<section class="team">
+    <div class="container padding-2x">
+        <div class="row text-wrap">
+            <div class="col-sm-12">
+                <h3 class="text-center">Meet Our Team</h3>
+                <hr>
+                <p class="text-center">Many people contribute to Quarkus, but these 5 Red Hatters were the ones who started the project
+                </p>
+            </div>
+        </div>
+        <div class="row team-boxes">
+            <div class="col-md-2 col-md-offset-1">
+                <div class="box">
+                    <img src="images/headshots/emmanuel-bernard.jpg" alt="Emmanuel Bernard" />
+                    <h6>Emmanuel Bernard</h6>
+                    <p>Co-Founder / Co-Lead</p>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="box">
+                    <img src="images/headshots/jason-greene.jpg" alt="Jason Greene" />
+                    <h6>Jason Greene</h6>
+                    <p>Co-Founder / Co-Lead</p>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="box">
+                    <img src="images/headshots/ken_avatar_2019.png" alt="Ken Finnigan" />
+                    <h6>Ken Finnigan</h6>
+                    <p>Pre-Quarkus Co-Founder</p>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="box">
+                    <img src="images/headshots/max-andersen.jpg" alt="Max Andersen" />
+                    <h6>Max Andersen</h6>
+                    <p>Devex Lead</p>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="box">
+                    <img src="images/headshots/clement_escoffier.jpeg" alt="Clement Escoffier" />
+                    <h6>Clement Escoffier</h6>
+                    <p>Reactive Lead</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{#if rewardsEnabled}
+<div class="modal fade" id="rewardsModal" tabindex="-1" role="dialog" aria-labelledby="rewardsModalTitle">
+    <div class="modal-dialog">
+        <form id="rewards_modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button id="btn_cancel" type="button" class="close" data-dismiss="modal" aria-label="閉じる">&times;</button>
+                    <h4 class="modal-title" id="rewardsModalTitle">リワード会員登録</h4>
+                </div>
+                <div class="modal-body">
+                    <p class="ds-muted small">メールアドレスを登録すると、ご注文でリワードポイントが貯まります。このブラウザにのみ保存されます。</p>
+                    <div class="form-group">
+                        <label for="rewards_id">メールアドレス</label>
+                        <input type="email" required class="form-control" placeholder="you@example.com" id="rewards_id" autocomplete="email">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" id="rewards_entered" class="btn btn-ds btn-sm">登録する</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{/if}
+<div class="modal fade" id="historyModal" tabindex="-1" role="dialog" aria-labelledby="historyModalTitle">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="閉じる">&times;</button>
+                <h4 class="modal-title" id="historyModalTitle">購入履歴</h4>
+            </div>
+            <div class="modal-body">
+                <div id="history_empty" class="small ds-muted">履歴はまだありません。先にご注文ください。</div>
+                <div id="history_error" class="alert alert-danger small" style="display:none;">履歴を取得できませんでした。時間をおいて再度お試しください。</div>
+                <ul class="list-group" id="history_list"></ul>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-ds-ghost btn-sm" data-dismiss="modal">閉じる</button></div>
+        </div>
+    </div>
+</div>
+{/content}
+{#scripts}<script src="/js/shop.js"></script>{/scripts}
+{/include}

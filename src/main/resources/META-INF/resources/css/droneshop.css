@@ -1,0 +1,155 @@
+/* Quarkus Drone Shop - theme (dark navy + cyan/orange accents). Original work; no third-party assets. */
+:root{--bg:#0b1220;--bg2:#101a2e;--panel:#14213a;--line:#24365a;--text:#e2e8f0;--muted:#94a3b8;--cyan:#22d3ee;--orange:#ff8a3d;--ok:#34d399;--warn:#fbbf24;--err:#f87171}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);padding-top:50px;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",Roboto,sans-serif;line-height:1.7}
+a{color:var(--cyan)}a:hover,a:focus{color:#67e8f9}
+h1,h2,h3,h4{color:#fff;font-weight:700;letter-spacing:.01em}
+h2{margin:0 0 10px;font-size:30px}
+.anchor{display:block;position:relative;top:-50px;visibility:hidden}
+.ds-muted{color:var(--muted)}.ds-sub{color:var(--muted);font-size:.85em}
+.ds-note{color:var(--muted);font-size:13px;border-left:3px solid var(--orange);padding-left:10px}
+.ds-ico{width:16px;height:16px;vertical-align:-2px}
+/* nav */
+.ds-nav{background:rgba(11,18,32,.94);border:0;border-bottom:1px solid var(--line);margin:0;min-height:50px}
+.ds-nav .navbar-brand{color:#fff;font-weight:700;padding:11px 15px;display:flex;align-items:center;gap:8px;height:50px}
+.ds-nav .navbar-nav>li>a{color:var(--text);padding-top:15px;padding-bottom:15px}
+.ds-nav .navbar-nav>li>a:hover,.ds-nav .navbar-nav>li>a.active{color:var(--cyan);background:transparent}
+.ds-nav .navbar-toggle{border-color:var(--line)}.ds-nav .navbar-toggle .icon-bar{background:var(--text)}
+.ds-nav .navbar-collapse{border-color:var(--line)}
+/* buttons */
+.btn-ds{background:var(--cyan);border:1px solid var(--cyan);color:#06222a;font-weight:700;border-radius:6px}
+.btn-ds:hover,.btn-ds:focus{background:#67e8f9;color:#06222a}.btn-ds[disabled]{opacity:.55}
+.btn-ds-ghost{background:transparent;border:1px solid var(--cyan);color:var(--cyan);border-radius:6px}
+.btn-ds-ghost:hover,.btn-ds-ghost:focus{background:rgba(34,211,238,.12);color:#67e8f9}
+/* hero */
+.ds-hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#0b1220 0%,#0e2a4a 100%);padding:110px 0 120px;border-bottom:1px solid var(--line)}
+.ds-hero-small{padding:60px 0 50px}
+.ds-hero h1{font-size:48px;margin:6px 0 14px}
+.ds-eyebrow{color:var(--cyan);letter-spacing:.2em;font-size:12px;font-weight:700;margin:0}
+.ds-lead{font-size:18px;max-width:620px;margin-bottom:26px}
+.ds-hero .btn{margin:0 8px 8px 0}
+.ds-features{background:var(--bg2);padding:26px 0;border-bottom:1px solid var(--line)}
+.ds-features h4{color:var(--cyan);font-size:16px}.ds-features p{color:var(--muted);margin:0 0 8px}
+.ds-section{padding:64px 0}.ds-section-alt{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ds-about{display:flex;flex-wrap:wrap;align-items:center}
+.ds-about-img{border-radius:14px;border:1px solid var(--line);margin:0 auto 20px}
+/* product cards */
+.ds-tabs{margin:26px 0 24px;border-bottom:1px solid var(--line)}
+.ds-tabs>li>a{color:var(--muted);background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;font-weight:700;margin:0}
+.ds-tabs>li>a small{display:block;font-weight:400;font-size:12px}
+.ds-tabs>li.active>a,.ds-tabs>li.active>a:hover,.ds-tabs>li.active>a:focus{color:var(--cyan);background:transparent;border:0;border-bottom:3px solid var(--cyan)}
+.ds-tabs>li>a:hover{background:rgba(34,211,238,.06);color:var(--text)}
+.ds-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:24px;display:flex;flex-direction:column;min-height:300px}
+.ds-card-img{width:100%;background:#e2e8f0;padding:14px;height:120px;object-fit:contain}
+.ds-card-body{padding:14px 16px 4px;flex:1}.ds-card-body h4{margin:6px 0;font-size:18px}.ds-card-body p{color:var(--muted);font-size:14px;margin:0}
+.ds-tag{background:rgba(255,138,61,.15);color:var(--orange);border-radius:10px;padding:1px 10px;font-size:12px;font-weight:700}
+.ds-card-foot{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 16px}
+.ds-price{font-size:20px;font-weight:700;color:#fff}
+/* status board / tables */
+.ds-table{color:var(--text);background:transparent;margin-top:14px}
+.ds-table>thead>tr>th{border-bottom:2px solid var(--line);color:var(--muted);font-weight:600}
+.ds-table>tbody>tr>td{border-top:1px solid var(--line)}
+.ds-table>tbody>tr.pending td{color:var(--muted)}
+.ds-table>tbody>tr.stale td{color:var(--warn)}
+.ds-table>tbody>tr.table-danger td{color:var(--err)}
+.ds-st{display:inline-block;border-radius:10px;padding:0 10px;font-size:12px;font-weight:700;border:1px solid currentColor}
+.ds-st-wait{color:var(--muted)}.ds-st-prog{color:var(--cyan)}.ds-st-ok{color:var(--ok)}.ds-st-warn{color:var(--warn)}.ds-st-err{color:var(--err)}
+.ds-badge{display:inline-block;border-radius:10px;padding:0 10px;font-size:12px;font-weight:700;border:1px solid currentColor;margin-left:6px}
+.ds-badge-ok{color:var(--ok)}.ds-badge-wait{color:var(--warn)}.ds-badge-err{color:var(--err)}
+#order_banner{margin-top:14px}
+/* gallery */
+.ds-fig{margin:0 0 20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ds-gallery{display:flex;flex-wrap:wrap}
+.ds-gallery:before,.ds-gallery:after{display:none}
+.ds-gallery>div{display:flex}.ds-gallery>div>a{display:block;width:100%}
+.ds-fig img{width:100%;display:block;aspect-ratio:3/2;object-fit:cover}
+.ds-fig figcaption{padding:8px 12px 10px;font-size:13px;color:var(--muted);min-height:62px}
+.ds-fig figcaption strong{color:var(--text)}
+.ds-gallery a:hover .ds-fig{border-color:var(--cyan)}
+/* team (kept as-is from the original page, restyled only) */
+.team{background:var(--bg);padding:48px 0;border-top:1px solid var(--line)}
+.team .team-boxes{margin-top:36px}.team .team-boxes .box{text-align:center;margin-bottom:30px}
+.team .team-boxes img{max-width:100%;border-radius:50%}
+.team hr{border-color:var(--line)}.team h3{color:#fff}.team p{color:var(--muted)}
+.padding-2x{padding-top:30px;padding-bottom:30px}
+/* panels (rewards) */
+.ds-panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:20px}
+.ds-panel h3{margin-top:0;font-size:18px}
+.ds-points{display:flex;align-items:center;gap:16px}
+.ds-points-num{font-size:40px;font-weight:700;color:var(--orange);line-height:1.1}.ds-points-num small{font-size:16px}
+.ds-rules{padding-left:18px}.ds-rules li{margin-bottom:6px}
+/* forms / modals */
+.form-control{background:#0e1830;border:1px solid var(--line);color:var(--text);box-shadow:none}
+.form-control:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(34,211,238,.25);background:#0e1830;color:var(--text)}
+.modal-content{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px}
+.modal-header,.modal-footer{border-color:var(--line)}
+.modal-header .close,.modal-header .close:hover{color:#fff;opacity:.8;text-shadow:none}
+.modal-title{color:#fff}
+.ds-current-order{margin:10px 0 0;padding:0;text-align:left}
+.ds-current-order li{padding:2px 0;color:var(--text)}
+.ds-add-form{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.ds-add-form .ds-item-label{font-weight:700;color:var(--cyan);flex-basis:100%;margin:0}
+.ds-order-form{display:flex;justify-content:space-between}
+#item_added_alert{display:none;margin:10px 0 0}
+.list-group-item{background:#0e1830;border-color:var(--line);color:var(--text)}
+.alert-success{background:rgba(52,211,153,.12);border-color:var(--ok);color:var(--ok)}
+.alert-danger{background:rgba(248,113,113,.12);border-color:var(--err);color:#fecaca}
+.alert-warning{background:rgba(251,191,36,.12);border-color:var(--warn);color:#fde68a}
+.alert-info{background:rgba(34,211,238,.1);border-color:var(--cyan);color:#a5f3fc}
+/* reward chip */
+.reward-chip-item{display:flex;align-items:center;padding:0 6px}
+.ds-nav .navbar-nav>li.reward-chip-item{float:left}
+.reward-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,138,61,.14);border:1px solid var(--orange);border-radius:20px;padding:3px 12px 3px 8px;color:var(--text);text-decoration:none}
+.reward-chip:hover{background:rgba(255,138,61,.28);color:#fff;text-decoration:none}
+.reward-bell-wrap{position:relative;display:inline-flex;color:var(--orange)}
+.reward-dot{position:absolute;top:-1px;right:-1px;width:7px;height:7px;background:#ef4444;border-radius:50%}
+.reward-pts-num{font-weight:700;min-width:18px;text-align:center}.reward-pts-label{font-size:11px;color:var(--muted)}
+@keyframes bell-ring{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-13deg)}45%{transform:rotate(8deg)}60%{transform:rotate(-5deg)}75%{transform:rotate(3deg)}}
+@keyframes pts-pop{0%{transform:scale(1)}40%{transform:scale(1.4)}70%{transform:scale(.9)}100%{transform:scale(1)}}
+.bell-ring{animation:bell-ring .5s ease-out}.pts-pop{animation:pts-pop .35s ease-out}
+/* footer */
+.ds-footer{background:#070c17;border-top:1px solid var(--line);padding:36px 0;color:var(--muted);font-size:13px}
+.ds-footer-links{margin:10px 0}
+#back-to-top{position:fixed;right:20px;bottom:20px;width:42px;height:42px;border-radius:50%;background:var(--cyan);color:#06222a;font-weight:700;font-size:20px;text-align:center;line-height:42px;cursor:pointer;display:none;z-index:900}
+@media (max-width:767px){.ds-hero h1{font-size:32px}.ds-hero{padding:70px 0}.ds-nav .navbar-nav>li.reward-chip-item{float:none;padding:8px 15px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bell-ring,.pts-pop{animation:none}}
+
+.ds-hero-video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:.45}
+.ds-hero-content{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){.ds-hero-video{display:none}}
+.ds-card-soon .ds-card-img{opacity:.55}.ds-card-soon .ds-price{color:var(--muted)}
+/* 商品カードをコンパクトに (12 機種が 1 画面に収まるよう 4 列・小さめに) */
+.ds-grid{margin-left:-8px;margin-right:-8px}.ds-grid>div{padding-left:8px;padding-right:8px}
+.ds-card{min-height:0;margin-bottom:16px;border-radius:10px}
+.ds-card-img{height:64px;padding:8px}
+.ds-card-body{padding:8px 12px 2px}
+.ds-card-body h4{font-size:14px;margin:4px 0 2px}
+.ds-card-body p{font-size:12px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ds-tag{font-size:10px;padding:0 8px}
+.ds-card-foot{padding:6px 12px 10px}.ds-price{font-size:15px}
+.ds-card-foot .btn{padding:2px 8px;font-size:11px}
+.ds-tabs{margin:16px 0 14px}
+#product.ds-section,.ds-section-alt{padding-top:44px;padding-bottom:36px}
+/* 説明文の行数が違ってもカードの高さを揃える (float の引っ掛かり防止) */
+.ds-grid{display:flex;flex-wrap:wrap}
+.ds-grid:before,.ds-grid:after{display:none}
+.ds-grid>div{display:flex}
+.ds-grid .ds-card{width:100%}
+.ds-card-body p{min-height:36px}
+/* 商品: 縦に 2 行。1 行に収まらない分は横スクロール */
+.ds-grid{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:230px;gap:14px;overflow-x:auto;margin:0;padding:2px 2px 14px;scroll-snap-type:x proximity}
+.ds-grid>div{width:auto;float:none;padding:0;scroll-snap-align:start}
+.ds-card{margin-bottom:0}
+.ds-grid::-webkit-scrollbar{height:8px}.ds-grid::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+/* 商品: 横に 2 機種ずつ、縦に並べてページを縦スクロール (上の横スクロール指定を打ち消す) */
+.ds-grid{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:repeat(2,1fr);grid-auto-columns:auto;overflow:visible;scroll-snap-type:none;padding:2px 0}
+.ds-grid>div{scroll-snap-align:none}
+@media (max-width:480px){.ds-grid{grid-template-columns:1fr}}
+/* 商品画像: 枠(明るい背景)を消し、左寄せ。暗い背景で見えるよう SVG は明るい色 */
+.ds-card-img{background:transparent;padding:10px 0 0 12px;height:66px;width:auto;max-width:100%;object-fit:contain;object-position:left center;display:block}
+.ds-card-soon .ds-card-img{opacity:.45}
+/* 商品カード: 背景ブロックと枠を無くし、細い下線だけで区切る */
+.ds-card{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none}
+.ds-card-img{padding-left:0}.ds-card-body,.ds-card-foot{padding-left:0;padding-right:0}
+/* 価格とカート追加ボタンを左に寄せる */
+.ds-card-foot{justify-content:flex-start;gap:14px}
